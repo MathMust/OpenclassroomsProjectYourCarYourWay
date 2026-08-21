@@ -1,0 +1,61 @@
+<section class="chat-container">
+
+  <div class="connection-status">
+
+    <span [class.connected]="connected" [class.disconnected]="!connected">
+      ●
+    </span>
+
+    <span *ngIf="connected">
+      Connecté au service de chat
+    </span>
+
+    <span *ngIf="!connected">
+      Connexion au service de chat...
+    </span>
+
+  </div>
+
+
+  <div class="user-section">
+
+    <label for="username">
+      Votre nom
+    </label>
+
+    <input id="username" type="text" [(ngModel)]="username" placeholder="Ex : Mathieu">
+
+  </div>
+
+
+  <div class="messages">
+    <div class="empty" *ngIf="messages.length === 0">
+      Aucun message pour le moment.
+    </div>
+    <div class="message" *ngFor="let message of messages">
+      <div class="message-header">
+        <strong>
+          {{ message.sender }}
+        </strong>
+        <span>
+          {{ message.timestamp | date:'HH:mm:ss' }}
+        </span>
+      </div>
+      <div class="message-content">
+        {{ message.content }}
+      </div>
+    </div>
+  </div>
+
+  <div class="input-section">
+
+    <input type="text" [(ngModel)]="messageContent" (keyup.enter)="sendMessage()" placeholder="Écrire un message..."
+      [disabled]="!connected">
+
+    <button type="button" (click)="sendMessage()" [disabled]="!connected || !username.trim() || !messageContent.trim()">
+      Envoyer
+    </button>
+
+  </div>
+
+</section>

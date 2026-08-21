@@ -1,0 +1,32 @@
+
+---
+
+# 3. `.gitignore`
+
+À la racine :
+
+```gitignore
+# Back
+back/target/
+*.class
+
+# Front
+front/node_modules/
+front/dist/
+front/.angular/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.*
