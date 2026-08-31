@@ -1,61 +1,53 @@
-<section class="chat-container">
+<div class="chat">
 
-  <div class="connection-status">
+  <h1>Your Car Your Way</h1>
 
-    <span [class.connected]="connected" [class.disconnected]="!connected">
-      ●
-    </span>
+  <h2>Service client</h2>
 
-    <span *ngIf="connected">
-      Connecté au service de chat
-    </span>
+  <div class="role-selection">
 
-    <span *ngIf="!connected">
-      Connexion au service de chat...
-    </span>
-
-  </div>
-
-
-  <div class="user-section">
-
-    <label for="username">
-      Votre nom
+    <label for="role">
+      Interlocuteur :
     </label>
 
-    <input id="username" type="text" [(ngModel)]="username" placeholder="Ex : Mathieu">
+    <select id="role" [(ngModel)]="senderType">
+
+      <option value="CUSTOMER">
+        Client
+      </option>
+
+      <option value="AGENT">
+        Conseiller
+      </option>
+
+    </select>
 
   </div>
-
 
   <div class="messages">
-    <div class="empty" *ngIf="messages.length === 0">
-      Aucun message pour le moment.
+
+    <div *ngFor="let message of messages" class="message">
+
+      <strong>
+        {{ message.senderType }} :
+      </strong>
+
+      {{ message.message }}
+
     </div>
-    <div class="message" *ngFor="let message of messages">
-      <div class="message-header">
-        <strong>
-          {{ message.sender }}
-        </strong>
-        <span>
-          {{ message.timestamp | date:'HH:mm:ss' }}
-        </span>
-      </div>
-      <div class="message-content">
-        {{ message.content }}
-      </div>
-    </div>
+
   </div>
 
-  <div class="input-section">
+  <div class="input-area">
 
-    <input type="text" [(ngModel)]="messageContent" (keyup.enter)="sendMessage()" placeholder="Écrire un message..."
-      [disabled]="!connected">
+    <input [(ngModel)]="messageText" (keyup.enter)="sendMessage()" placeholder="Votre message..." />
 
-    <button type="button" (click)="sendMessage()" [disabled]="!connected || !username.trim() || !messageContent.trim()">
+    <button (click)="sendMessage()">
+
       Envoyer
+
     </button>
 
   </div>
 
-</section>
+</div>

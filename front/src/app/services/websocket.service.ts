@@ -1,14 +1,12 @@
 import { Injectable } from '@angular/core';
-import {
-  Client,
-  IMessage,
-  StompSubscription
-} from '@stomp/stompjs';
+import { Client, IMessage } from '@stomp/stompjs';
+import { Observable, Subject } from 'rxjs';
 
 export interface ChatMessage {
-  sender: string;
-  content: string;
-  timestamp: string;
+  requestId: number;
+  userId: number;
+  senderType: string;
+  message: string;
 }
 
 @Injectable({
@@ -17,61 +15,52 @@ export interface ChatMessage {
 export class WebsocketService {
 
   private client: Client;
-  private subscription?: StompSubscription;
+  private messageSubject = new Subject<ChatMessage>();
 
   constructor() {
+
     this.client = new Client({
       brokerURL: 'ws://localhost:8080/ws',
+
       reconnectDelay: 5000,
+
       debug: (message: string) => {
-        console.log('[STOMP]', message);
+        console.log(message);
       }
     });
-  }
 
-  connect(
-    onMessage: (message: ChatMessage) => void,
-    onConnected?: () => void
-  ): void {
     this.client.onConnect = () => {
-      console.log('WebSocket connected');
-      this.subscription = this.client.subscribe(
+
+      console.log('WebSocket connecté');
+
+      this.client.subscribe(
         '/topic/messages',
         (message: IMessage) => {
+
           const chatMessage: ChatMessage =
             JSON.parse(message.body);
-          onMessage(chatMessage);
+
+          this.messageSubject.next(chatMessage);
         }
       );
-      if (onConnected) {
-        onConnected();
-      }
     };
 
     this.client.onStompError = (frame) => {
       console.error(
-        'STOMP error:',
-        frame.headers['message'],
-        frame.body
+        'Erreur STOMP :',
+        frame.headers['message']
       );
     };
+  }
 
-    this.client.onWebSocketError = (error) => {
-      console.error(
-        'WebSocket error:',
-        error
-      );
-    };
-    this.client.activate();
+  connect(): void {
+
+    if (!this.client.active) {
+      this.client.activate();
+    }
   }
 
   sendMessage(message: ChatMessage): void {
-    if (!this.client.connected) {
-      console.error(
-        'WebSocket is not connected'
-      );
-      return;
-    }
 
     this.client.publish({
       destination: '/app/chat',
@@ -79,9 +68,13 @@ export class WebsocketService {
     });
   }
 
-  disconnect(): void {
-    this.subscription?.unsubscribe();
-    this.client.deactivate();
+  getMessages(): Observable<ChatMessage> {
+
+    return this.messageSubject.asObservable();
   }
 
+  disconnect(): void {
+
+    this.client.deactivate();
+  }
 }
