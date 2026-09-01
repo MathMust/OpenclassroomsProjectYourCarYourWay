@@ -1,3 +1,4 @@
+-- Donnée utilisée pour le POC
 INSERT INTO customer_requests
 (
     user_id,
